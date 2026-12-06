@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Package, MapPin, Phone, User, Calendar, Weight, FileText, CheckCircle, Send, Star, MessageSquare } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { track } from '@/app/actions/track';
@@ -62,7 +62,7 @@ const OrderTrackingPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [orderData, setOrderData] = useState<OrderData | null>(null);
 
-    const fetchOrderData = async () => {
+    const fetchOrderData = useCallback(async () => {
         setLoading(true);
         const { data, error } = await track(num as string);
         if (error) {
@@ -71,11 +71,11 @@ const OrderTrackingPage: React.FC = () => {
         }
         setOrderData(data);
         setLoading(false);
-    };
+    }, [num]);
     useEffect(() => {
         fetchOrderData();
-    }, [num]);
-    const fetchReviews = async () => {
+    }, [num, fetchOrderData]);
+    const fetchReviews = useCallback(async () => {
         if (!orderData) return;
         const { data, error } = await getReviews({ orderId: orderData?.order_id as string });
         if (error || !data) {
@@ -83,10 +83,10 @@ const OrderTrackingPage: React.FC = () => {
             return;
         }
         setReviews(data);
-    };
+    }, [orderData]);
     useEffect(() => {
         fetchReviews();
-    }, [orderData]);
+    }, [orderData, fetchReviews]);
 
 
     if (loading) {
