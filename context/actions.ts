@@ -1,33 +1,43 @@
 "use server";
-import { createAdminClient } from "@/lib/supabase";
+import { freightFetch } from "@/lib/freight-api";
 
 export async function getStations() {
-    const supabase = await createAdminClient();
-    const { data, error } = await supabase
-        .from("stations")
-        .select("*, state:state_id(name), city:city_id(name)");
-    if (error) {
+    try {
+        const res = await freightFetch("/api/stations");
+        const json = await res.json();
+        if (!json.success) {
+            return {
+                success: false,
+                error: json.error || "Something went wrong",
+            };
+        }
+        return { success: true, data: json.data };
+    } catch (err) {
         return {
             success: false,
-            error: error.message || "Something went wrong",
+            error: err instanceof Error ? err.message : "Something went wrong",
         };
     }
-    return { success: true, data };
 }
 export async function getStatesAndCities() {
-    const supabase = await createAdminClient();
-    const { data, error } = await supabase.from("states").select("*, cities(*)");
+    try {
+        const res = await freightFetch("/api/states");
+        const json = await res.json();
 
-    if (error || !data) {
-        console.log(error);
-
+        if (!json.success) {
+            return {
+                success: false,
+                error: json.error || "Something went wrong",
+            };
+        }
+        return {
+            success: true,
+            states: json.states ?? [],
+        };
+    } catch (err) {
         return {
             success: false,
-            error: error?.message || "Something went wrong",
+            error: err instanceof Error ? err.message : "Something went wrong",
         };
     }
-    return {
-        success: true,
-        states: data,
-    };
 }

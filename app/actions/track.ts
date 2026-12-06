@@ -1,10 +1,14 @@
 'use server'
 
-import { createAdminClient } from "@/lib/supabase"
+import { freightFetch } from "@/lib/freight-api"
 
 export const track = async (trackingNumber: string) => {
-    const supabase = await createAdminClient()
-    const { data, error } = await supabase.from('order_info_view').select('*').eq('order_number', trackingNumber).single()
-    if (error) return { success: false, error: error.message }
-    return { success: true, data }
+    try {
+        const res = await freightFetch('/api/orders/tracking/' + encodeURIComponent(trackingNumber))
+        const json = await res.json()
+        if (!json.success) return { success: false, error: json.error ?? 'Order not found' }
+        return { success: true, data: json.data }
+    } catch (err) {
+        return { success: false, error: err instanceof Error ? err.message : 'Order not found' }
+    }
 }
