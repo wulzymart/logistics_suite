@@ -98,7 +98,7 @@ export function StationsProvider({ children }: StationsProviderProps) {
     }
   }, []);
 
-  // Initial load
+  // Initial load (promise callbacks only — no sync setState in effect body)
   useEffect(() => {
     let cancelled = false;
     getStations().then((result) => {
@@ -109,6 +109,10 @@ export function StationsProvider({ children }: StationsProviderProps) {
         setError(null);
         setStations(result.data);
       }
+      setLoading(false);
+    }).catch((err) => {
+      if (cancelled) return;
+      setError(err instanceof Error ? err.message : "Failed to fetch stations");
       setLoading(false);
     });
     return () => {
@@ -174,9 +178,10 @@ export function StationsProvider({ children }: StationsProviderProps) {
     (stationId: string): Station[] => {
       const station = getStationById(stationId);
       if (!station) return [];
-      let hub: Station;
+      let hub: Station | undefined;
       if (station.is_regional_hub) hub = station;
-      else hub = getStationById(station.parent_station_id || "")!;
+      else hub = getStationById(station.parent_station_id || "");
+      if (!hub) return [];
       const hubStations = getAllChildStations(hub.id);
       return [...hubStations, hub];
     },
@@ -186,9 +191,9 @@ export function StationsProvider({ children }: StationsProviderProps) {
     (stationId: string): Station | undefined => {
       const station = getStationById(stationId);
       if (!station) return undefined;
-      let hub: Station;
+      let hub: Station | undefined;
       if (station.is_regional_hub) hub = station;
-      else hub = getStationById(station.parent_station_id || "")!;
+      else hub = getStationById(station.parent_station_id || "");
       return hub;
     },
     [stations]

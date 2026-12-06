@@ -64,13 +64,20 @@ const OrderTrackingPage: React.FC = () => {
 
     const fetchOrderData = useCallback(async () => {
         setLoading(true);
-        const { data, error } = await track(num as string);
-        if (error) {
-            console.error('Error fetching order data:', error);
-            return;
+        try {
+            const { data, error } = await track(num as string);
+            if (error) {
+                console.error('Error fetching order data:', error);
+                setOrderData(null);
+                return;
+            }
+            setOrderData(data);
+        } catch (err) {
+            console.error('Error fetching order data:', err);
+            setOrderData(null);
+        } finally {
+            setLoading(false);
         }
-        setOrderData(data);
-        setLoading(false);
     }, [num]);
     useEffect(() => {
         let cancelled = false;
@@ -78,9 +85,16 @@ const OrderTrackingPage: React.FC = () => {
             if (cancelled) return;
             if (error) {
                 console.error('Error fetching order data:', error);
+                setOrderData(null);
+                setLoading(false);
                 return;
             }
             setOrderData(data);
+            setLoading(false);
+        }).catch((err) => {
+            if (cancelled) return;
+            console.error('Error fetching order data:', err);
+            setOrderData(null);
             setLoading(false);
         });
         return () => {
@@ -343,7 +357,7 @@ const OrderTrackingPage: React.FC = () => {
                             <div className="space-y-4">
                                 <div>
                                     <p className="text-sm text-gray-500">Delivery Type</p>
-                                    <p className="font-medium capitalize">{orderData.delivery_type.replace('_', ' ')}</p>
+                                    <p className="font-medium capitalize">{orderData.delivery_type.replace(/_/g, ' ')}</p>
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500">Destination Address</p>

@@ -44,7 +44,7 @@ const FormSelect = ({
                   ) : (
                     data.map((role) => (
                       <SelectItem key={role} value={role}>
-                        {role.replace("_", " ")}
+                        {role.replace(/_/g, " ")}
                       </SelectItem>
                     ))
                   )}

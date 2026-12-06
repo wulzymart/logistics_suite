@@ -111,14 +111,15 @@ const Carousel = React.forwardRef<
         return
       }
 
-      api.on("reInit", onSelect)
+      // Initial sync: canonical shadcn pattern; state mirrors external Embla API.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      onSelect(api)
       api.on("select", onSelect)
-      // Sync initial scroll state via reInit so the update runs from an
-      // event callback instead of synchronously in the effect body.
-      api.reInit()
+      api.on("reInit", onSelect)
 
       return () => {
-        api?.off("select", onSelect)
+        api.off("select", onSelect)
+        api.off("reInit", onSelect)
       }
     }, [api, onSelect])
 

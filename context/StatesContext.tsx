@@ -38,7 +38,9 @@ export const LocationsProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     getStatesAndCities().then((response) => {
+      if (cancelled) return;
       if (response.success) {
         setStates(response.states!);
         setIsLoading(false);
@@ -46,7 +48,14 @@ export const LocationsProvider: React.FC<{ children: React.ReactNode }> = ({
         setError(response.error || "Failed to fetch states and cities");
         setIsLoading(false);
       }
+    }).catch((err) => {
+      if (cancelled) return;
+      setError(err instanceof Error ? err.message : "Failed to fetch states and cities");
+      setIsLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   const getStates = (): Omit<RegionState, "cities">[] => {
     return states.map(({ cities, ...state }) => state);
