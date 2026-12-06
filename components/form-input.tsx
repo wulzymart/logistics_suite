@@ -7,7 +7,7 @@ import {
   FormMessage,
 } from "./ui/form";
 import { Input } from "./ui/input";
-import { Control, UseFormGetFieldState } from "react-hook-form";
+import { Control, FieldValues, UseFormGetFieldState } from "react-hook-form";
 
 const FormInput = ({
   control,
@@ -17,7 +17,7 @@ const FormInput = ({
   placeholder,
   message,
 }: {
-  control?: Control<any>;
+  control?: Control<FieldValues>;
   name: string;
   label: string;
   type?: string;

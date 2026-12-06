@@ -111,9 +111,11 @@ const Carousel = React.forwardRef<
         return
       }
 
-      onSelect(api)
       api.on("reInit", onSelect)
       api.on("select", onSelect)
+      // Sync initial scroll state via reInit so the update runs from an
+      // event callback instead of synchronously in the effect body.
+      api.reInit()
 
       return () => {
         api?.off("select", onSelect)

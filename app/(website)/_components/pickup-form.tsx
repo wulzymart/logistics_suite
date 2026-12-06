@@ -62,7 +62,7 @@ export interface Station {
 }
 
 export function PickupRequestForm() {
-    const form = useForm<PickupRequestFormData>({
+    const form = useForm<z.input<typeof pickupRequestSchema>, object, PickupRequestFormData>({
         resolver: zodResolver(pickupRequestSchema),
         defaultValues: {
             first_name: "",
@@ -284,7 +284,7 @@ export function PickupRequestForm() {
                             <FormField
                                 control={form.control}
                                 name="estimated_weight"
-                                render={({ field }) => (
+                                render={({ field: { value: weightValue, ...weightField } }) => (
                                     <FormItem>
                                         <FormLabel>Estimated Weight (kg)</FormLabel>
                                         <FormControl>
@@ -292,7 +292,8 @@ export function PickupRequestForm() {
                                                 type="number"
                                                 placeholder="0"
                                                 min="1"
-                                                {...field}
+                                                {...weightField}
+                                                value={weightValue as number}
                                             />
                                         </FormControl>
                                         <FormMessage />

@@ -25,7 +25,7 @@ const LoginForm = ({
   darkBg,
   callbackUrl,
 }: {
-  darkBg?: Boolean;
+  darkBg?: boolean;
   callbackUrl: string;
 }) => {
   const form = useForm<z.infer<typeof formSchema>>({

@@ -4,13 +4,24 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { getStatesAndCities } from "./actions";
 
 type LocationsContextType = {
-  getStates: () => any[];
-  getStateById: (stateId: number) => any | undefined;
-  getCityById: (cityId: number) => any | undefined;
+  getStates: () => Omit<RegionState, "cities">[];
+  getStateById: (stateId: number) => RegionState | undefined;
+  getCityById: (cityId: number) => City | undefined;
   isLoading: boolean;
   error: string | null;
-  getCities: (stateId: number) => any[];
+  getCities: (stateId: number) => City[];
 };
+
+interface City {
+  id: number;
+  name: string;
+}
+
+interface RegionState {
+  id: number;
+  name: string;
+  cities: City[];
+}
 
 const LocationsContext = createContext<LocationsContextType | undefined>(
   undefined
@@ -19,12 +30,12 @@ const LocationsContext = createContext<LocationsContextType | undefined>(
 export const LocationsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [states, setStates] = useState<any[]>([]);
+  const [states, setStates] = useState<RegionState[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const cities = states.reduce((acc, state) => {
+  const cities: City[] = states.reduce((acc: City[], state) => {
     return [...acc, ...state.cities];
-  }, [] as any[]);
+  }, []);
 
   useEffect(() => {
     getStatesAndCities().then((response) => {
@@ -37,17 +48,17 @@ export const LocationsProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     });
   }, []);
-  const getStates = (): any[] => {
+  const getStates = (): Omit<RegionState, "cities">[] => {
     return states.map(({ cities, ...state }) => state);
   };
-  const getCities = (stateId: number): any[] => {
+  const getCities = (stateId: number): City[] => {
     return states.find((state) => state.id === stateId)?.cities || [];
   };
-  const getStateById = (stateId: number): any | undefined => {
+  const getStateById = (stateId: number): RegionState | undefined => {
     return states.find((state) => state.id === stateId);
   };
-  const getCityById = (cityId: number): any | undefined => {
-    return cities.find((city: any) => city.id === cityId);
+  const getCityById = (cityId: number): City | undefined => {
+    return cities.find((city) => city.id === cityId);
   };
 
   return (

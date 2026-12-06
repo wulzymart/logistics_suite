@@ -73,20 +73,35 @@ const OrderTrackingPage: React.FC = () => {
         setLoading(false);
     }, [num]);
     useEffect(() => {
-        fetchOrderData();
-    }, [num, fetchOrderData]);
-    const fetchReviews = useCallback(async () => {
-        if (!orderData) return;
-        const { data, error } = await getReviews({ orderId: orderData?.order_id as string });
-        if (error || !data) {
-            console.error('Error fetching reviews:', error);
-            return;
-        }
-        setReviews(data);
-    }, [orderData]);
+        let cancelled = false;
+        track(num as string).then(({ data, error }) => {
+            if (cancelled) return;
+            if (error) {
+                console.error('Error fetching order data:', error);
+                return;
+            }
+            setOrderData(data);
+            setLoading(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [num]);
     useEffect(() => {
-        fetchReviews();
-    }, [orderData, fetchReviews]);
+        if (!orderData) return;
+        let cancelled = false;
+        getReviews({ orderId: orderData.order_id as string }).then(({ data, error }) => {
+            if (cancelled) return;
+            if (error || !data) {
+                console.error('Error fetching reviews:', error);
+                return;
+            }
+            setReviews(data);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [orderData]);
 
 
     if (loading) {

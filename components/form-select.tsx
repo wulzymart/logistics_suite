@@ -8,7 +8,7 @@ import {
 } from "./ui/form";
 import { Select, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { SelectContent } from "@radix-ui/react-select";
-import { Control } from "react-hook-form";
+import { Control, FieldValues } from "react-hook-form";
 
 const FormSelect = ({
   control,
@@ -18,12 +18,12 @@ const FormSelect = ({
   data,
   isLoading = false,
 }: {
-  control: Control<any>;
+  control: Control<FieldValues>;
   name: string;
   label: string;
   placeholder?: string;
   isLoading?: boolean;
-  data: any[];
+  data: string[];
 }) => {
   return (
     <div className="relative">

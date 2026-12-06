@@ -4,7 +4,7 @@ import "react-whatsapp-chat-widget/index.css";
 import React from 'react';
 
 
-// @ts-ignore
+// @ts-expect-error - package ships no types
 import Widget from  "react-whatsapp-chat-widget"
 
 const WhatsAppWidget = () => {

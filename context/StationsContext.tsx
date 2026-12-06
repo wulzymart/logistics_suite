@@ -11,10 +11,24 @@ import React, {
 
 // Types
 
+interface Station {
+  id: string;
+  name: string;
+  code: string;
+  address: string;
+  email?: string | null;
+  phone?: string | null;
+  is_active: boolean;
+  is_regional_hub: boolean;
+  parent_station_id: string | null;
+  state_id: number;
+  city_id: number;
+}
+
 interface StationsContextType {
   // Data
-  stations: any[];
-  regionalHubs: any[];
+  stations: Station[];
+  regionalHubs: Station[];
 
   // Loading states
   loading: boolean;
@@ -25,23 +39,23 @@ interface StationsContextType {
 
   // Actions
   refreshStations: () => Promise<void>;
-  getStationById: (id: string) => any | undefined;
-  getStationsByParent: (parentId: string | null) => any[];
+  getStationById: (id: string) => Station | undefined;
+  getStationsByParent: (parentId: string | null) => Station[];
   getRegionalHubStations: (hubId: string) =>
     | {
-      hub: any;
-      children: any[];
+      hub: Station;
+      children: Station[];
     }
     | undefined;
-  getAllChildStations: (parentId: string) => any[];
-  getHubStationsByStationId: (stationId: string) => any[];
-  searchStations: (query: string) => any[];
+  getAllChildStations: (parentId: string) => Station[];
+  getHubStationsByStationId: (stationId: string) => Station[];
+  searchStations: (query: string) => Station[];
 
   // Filters
-  getActiveStations: () => any[];
-  getInactiveStations: () => any[];
-  getStationsByState: (stateId: number) => any[];
-  getStationsByCity: (cityId: number) => any[];
+  getActiveStations: () => Station[];
+  getInactiveStations: () => Station[];
+  getStationsByState: (stateId: number) => Station[];
+  getStationsByCity: (cityId: number) => Station[];
 }
 
 const StationsContext = createContext<StationsContextType | undefined>(
@@ -53,7 +67,7 @@ interface StationsProviderProps {
 }
 
 export function StationsProvider({ children }: StationsProviderProps) {
-  const [stations, setStations] = useState<any[]>([]);
+  const [stations, setStations] = useState<Station[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,8 +100,21 @@ export function StationsProvider({ children }: StationsProviderProps) {
 
   // Initial load
   useEffect(() => {
-    fetchStations();
-  }, [fetchStations]);
+    let cancelled = false;
+    getStations().then((result) => {
+      if (cancelled) return;
+      if (!result.success || !result.data) {
+        setError(result.error || "Failed to fetch stations");
+      } else {
+        setError(null);
+        setStations(result.data);
+      }
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Refresh stations
   const refreshStations = useCallback(async () => {
@@ -103,7 +130,7 @@ export function StationsProvider({ children }: StationsProviderProps) {
 
   // Get station by ID
   const getStationById = useCallback(
-    (id: string): any | undefined => {
+    (id: string): Station | undefined => {
       return stations.find((station) => station.id === id);
     },
     [stations]
@@ -111,7 +138,17 @@ export function StationsProvider({ children }: StationsProviderProps) {
 
   // Get stations by parent ID
   const getStationsByParent = useCallback(
-    (parentId: string | null): any[] => {
+    (parentId: string | null): Station[] => {
+      return stations.filter(
+        (station) => station.parent_station_id === parentId
+      );
+    },
+    [stations]
+  );
+
+  // Get all child stations
+  const getAllChildStations = useCallback(
+    (parentId: string): Station[] => {
       return stations.filter(
         (station) => station.parent_station_id === parentId
       );
@@ -134,10 +171,10 @@ export function StationsProvider({ children }: StationsProviderProps) {
     [stations]
   );
   const getHubStationsByStationId = useCallback(
-    (stationId: string): any[] => {
+    (stationId: string): Station[] => {
       const station = getStationById(stationId);
       if (!station) return [];
-      let hub: any
+      let hub: Station;
       if (station.is_regional_hub) hub = station;
       else hub = getStationById(station.parent_station_id || "")!;
       const hubStations = getAllChildStations(hub.id);
@@ -146,10 +183,10 @@ export function StationsProvider({ children }: StationsProviderProps) {
     [stations]
   );
   const getStationHub = useCallback(
-    (stationId: string): any | undefined => {
+    (stationId: string): Station | undefined => {
       const station = getStationById(stationId);
       if (!station) return undefined;
-      let hub: any
+      let hub: Station;
       if (station.is_regional_hub) hub = station;
       else hub = getStationById(station.parent_station_id || "")!;
       return hub;
@@ -157,25 +194,9 @@ export function StationsProvider({ children }: StationsProviderProps) {
     [stations]
   );
 
-  // Get all child stations recursively
-  const getAllChildStations = useCallback(
-    (parentId: string): any[] => {
-      const collectChildren = (currentParentId: string): any[] => {
-        const directChildren = stations.filter(
-          (station) => station.parent_station_id === currentParentId
-        );
-
-        return directChildren;
-      };
-
-      return collectChildren(parentId);
-    },
-    [stations]
-  );
-
   // Search stations
   const searchStations = useCallback(
-    (query: string): any[] => {
+    (query: string): Station[] => {
       if (!query.trim()) return stations;
 
       const lowercaseQuery = query.toLowerCase();
@@ -192,23 +213,23 @@ export function StationsProvider({ children }: StationsProviderProps) {
   );
 
   // Filter functions
-  const getActiveStations = useCallback((): any[] => {
+  const getActiveStations = useCallback((): Station[] => {
     return stations.filter((station) => station.is_active);
   }, [stations]);
 
-  const getInactiveStations = useCallback((): any[] => {
+  const getInactiveStations = useCallback((): Station[] => {
     return stations.filter((station) => !station.is_active);
   }, [stations]);
 
   const getStationsByState = useCallback(
-    (stateId: number): any[] => {
+    (stateId: number): Station[] => {
       return stations.filter((station) => station.state_id === stateId);
     },
     [stations]
   );
 
   const getStationsByCity = useCallback(
-    (cityId: number): any[] => {
+    (cityId: number): Station[] => {
       return stations.filter((station) => station.city_id === cityId);
     },
     [stations]

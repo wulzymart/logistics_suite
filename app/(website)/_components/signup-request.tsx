@@ -25,7 +25,7 @@ const formSchema = z.object({
     .min(11, { message: "Please Provide a valid phone Number" }),
 });
 
-const SignupForm = ({ message }: { message: String }) => {
+const SignupForm = ({ message }: { message: string }) => {
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
   }

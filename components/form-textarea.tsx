@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "./ui/form";
-import { Control, FormState, UseFormGetFieldState } from "react-hook-form";
+import { Control, FieldValues, FormState, UseFormGetFieldState } from "react-hook-form";
 import { Textarea } from "./ui/textarea";
 
 const FormTextarea = ({
@@ -15,7 +15,7 @@ const FormTextarea = ({
   label,
   placeholder,
 }: {
-  control: Control<any>;
+  control: Control<FieldValues>;
   name: string;
   label: string;
   placeholder?: string;
