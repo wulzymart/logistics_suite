@@ -12,6 +12,6 @@ export default function PhoneInputModed({
     const [value, setValue] = useState(defaultValue);
     useEffect(() => {
         onChange(value.replace(" ", ""));
-    }, [value]);
+    }, [value, onChange]);
     return <PhoneInput value={value} onChange={setValue} defaultValue={value} defaultCountry="NG" international />;
 }
