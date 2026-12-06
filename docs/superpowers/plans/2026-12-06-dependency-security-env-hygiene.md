@@ -6,7 +6,7 @@
 
 **Architecture:** Next.js 14.0.4 App Router app (`logistics_suite`, MUI + Radix). No test suite. Staged to latest: (1) semver-safe + security patch, verify, (2) majors in small batches, verify each, (3) re-scan. **Package manager: Bun** (`bun install` / `bun update` / `bun.lock`).
 
-**Tech Stack:** Bun 1.4.4, Next.js (→16.x), React (→19.x), TypeScript (→7.x), Tailwind (→4.x), MUI. `fll_website` has no database of its own; server actions call the `freight-Genie-c4` HTTP API at `FREIGHT_API_URL` (optional `FREIGHT_API_KEY` / `x-freight-api-key`).
+**Tech Stack:** Bun 1.4.4, Next.js (→16.x), React (→19.x), TypeScript (→7.x), Tailwind (→4.x), MUI.
 
 **Spec:** conversation approval; short design in prior message. Approach B (staged to latest). Package manager **Bun**. `.env.example` (names + safe placeholders only).
 
@@ -30,7 +30,7 @@ Most likely to bite; each pinned by a verification step below:
 2. **Framework major stack-up** Next 14→16 + React 18→19 + Tailwind 3→4 + zod 3→4 + TS→7 in one repo → staged batches, verify between; Next 16 **removes `next lint`** → Task 5.
 3. **Next 16 + React 19 type drift** (`@types/react-dom`, `@types/node`, removed/renamed props) → `tsc --noEmit` separate because `next build` may not typecheck → Tasks 2/4/6.
 4. **Lockfile/PM ambiguity** (`pnpm-lock.yaml` + untracked `bun.lock`, no `packageManager`) → switching to Bun changes resolution & re-scan; **flag** which PM CI uses → Task 1.
-5. **Secrets in tracked `env copy`** + real `.env` + `FREIGHT_API_KEY` server-only secret → never read/copy secrets; `.env.example` names only; flag `env copy` → Task 7 + Task 8.
+5. **Secrets in tracked `env copy`** + real `.env` → never read/copy secrets; `.env.example` names only; flag `env copy` → Task 7 + Task 8.
 
 ---
 
@@ -96,7 +96,7 @@ Update to `latest` (`bun update --latest <pkgs>` or `bun add <pkg>@latest`). Ver
 - [ ] **Step 1:** Write `.env.example` (names + safe placeholders + comments; `NEXT_PUBLIC_` = browser-exposed non-secret; server-only flagged):
 
 ```dotenv
-# Freight API (freight-Genie-c4)
+# Freight API
 FREIGHT_API_URL=
 FREIGHT_API_KEY=
 
@@ -105,9 +105,8 @@ NODE_ENV=production
 PORT=5000
 ```
 
-- `FREIGHT_API_URL` — required; **server-only**; base URL of the `freight-Genie-c4` HTTP API; no fallback; `fll_website` reads it in `lib/freight-api.ts`.
-- `FREIGHT_API_KEY` — optional; **server-only secret**; sent as `x-freight-api-key` when set; never `NEXT_PUBLIC_`, never commit.
-- `fll_website` no longer holds any database connection or datastore keys; all data access is via `FREIGHT_API_URL`.
+- `FREIGHT_API_URL` — required; base URL of `freight-Genie-c4`; no DB secret.
+- `FREIGHT_API_KEY` — optional; **server-only**; never `NEXT_PUBLIC_`, never commit.
 - `NODE_ENV`/`PORT` — optional; PM2 sets `production`/`5000`.
 - [ ] **Step 2:** Ensure `.env` gitignored; **`.env.example` committable; no secrets.** **Step 3:** **Flag** tracked `env copy` (+ real `.env`): review; do NOT rename/copy; recommend removing `env copy` from tracking + rotating any secrets it contains (user decision; not read).
 
