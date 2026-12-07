@@ -1,0 +1,21 @@
+# Dependencies and build output are produced inside the image.
+node_modules
+.next
+out
+build
+coverage
+
+# Secrets and local env files. .env* would otherwise be baked into the
+# standalone output by Next.js (see "Environment variable files" in the
+# output docs), so never send them into the build context.
+.env
+.env.*
+!.env.example
+
+# Local tooling / VCS noise.
+.git
+.gitignore
+*.tsbuildinfo
+next-env.d.ts
+docs
+*.log
