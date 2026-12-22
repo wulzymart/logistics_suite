@@ -7,6 +7,10 @@ import EcommerceCta from "../../_components/ecommerce-cta";
 import { getReviews } from "@/app/actions/review";
 import { ReviewsComponent } from "../../_components/reviews";
 
+// Re-render at most every minute so newly approved reviews reach the homepage
+// without a rebuild (the page would otherwise be fully static).
+export const revalidate = 60;
+
 export default async function Home() {
   const { data: reviews } = await getReviews({ approved: true })
   return (

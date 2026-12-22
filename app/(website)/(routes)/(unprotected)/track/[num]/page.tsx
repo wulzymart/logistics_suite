@@ -140,7 +140,7 @@ const OrderTrackingPage: React.FC = () => {
             reviewer: userType,
             rating,
             feedback: feedback.trim(),
-            reviewer_name: orderData.customer_name,
+            reviewer_name: userType === 'receiver' ? orderData.receiver_name : orderData.customer_name,
             order_id: orderData.order_id,
         })
 
@@ -394,6 +394,7 @@ const OrderTrackingPage: React.FC = () => {
                             </div>
                         </div>
 
+                        {orderData.status === 'delivered' && (
                         <div className="mx-auto bg-white rounded-lg shadow-sm border">
                             <div className="p-6">
                                 <div className="text-center mb-6">
@@ -503,6 +504,7 @@ const OrderTrackingPage: React.FC = () => {
                                 )}
                             </div>
                         </div>
+                        )}
 
 
 
