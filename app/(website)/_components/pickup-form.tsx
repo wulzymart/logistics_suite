@@ -61,21 +61,27 @@ export interface Station {
     state_id: string;
 }
 
-export function PickupRequestForm() {
+export function PickupRequestForm({
+    quotationToken,
+    defaultValues,
+}: {
+    quotationToken?: string;
+    defaultValues?: Partial<PickupRequestFormData>;
+} = {}) {
     const form = useForm<z.input<typeof pickupRequestSchema>, object, PickupRequestFormData>({
         resolver: zodResolver(pickupRequestSchema),
         defaultValues: {
-            first_name: "",
-            last_name: "",
-            phone: "",
-            email: "",
-            address: "",
-            nearest_station_id: "",
-            order_description: "",
-            estimated_weight: 0,
-            state_id: 0,
-            destination_state_id: 0,
-            receiver_address: "",
+            first_name: defaultValues?.first_name ?? "",
+            last_name: defaultValues?.last_name ?? "",
+            phone: defaultValues?.phone ?? "",
+            email: defaultValues?.email ?? "",
+            address: defaultValues?.address ?? "",
+            nearest_station_id: defaultValues?.nearest_station_id ?? "",
+            order_description: defaultValues?.order_description ?? "",
+            estimated_weight: defaultValues?.estimated_weight ?? 0,
+            state_id: defaultValues?.state_id ?? 0,
+            destination_state_id: defaultValues?.destination_state_id ?? 0,
+            receiver_address: defaultValues?.receiver_address ?? "",
         },
     });
     const { stations } = useStations()
@@ -85,10 +91,13 @@ export function PickupRequestForm() {
 
     const selectedStateId = form.watch("state_id");
     const filteredStations = stations.filter(station => station.state_id === selectedStateId);
+    const previousStateIdRef = React.useRef<number | undefined>(undefined);
 
-    // Reset station when state changes
+    // Reset station when the selected state changes (skip initial prefilled value)
     React.useEffect(() => {
-        if (selectedStateId) {
+        const previousStateId = previousStateIdRef.current;
+        previousStateIdRef.current = selectedStateId;
+        if (previousStateId !== undefined && previousStateId !== selectedStateId) {
             form.setValue("nearest_station_id", "");
         }
     }, [selectedStateId, form]);
@@ -97,7 +106,7 @@ export function PickupRequestForm() {
     const handleSubmit = async (data: PickupRequestFormData) => {
         setIsSubmitting(true);
         try {
-            const result = await submitPickupRequest(data);
+            const result = await submitPickupRequest(data, quotationToken);
             if (result.success) {
                 form.reset();
                 setIsSubmitting(false);
@@ -105,9 +114,17 @@ export function PickupRequestForm() {
                     title: "Success",
                     description: "Pickup request submitted successfully",
                 })
+            } else {
+                setIsSubmitting(false);
+                toast({
+                    title: "Error",
+                    description: result.error ?? "Failed to submit pickup request",
+                    variant: "destructive",
+                })
             }
         } catch (error) {
             console.error("Form submission error:", error);
+            setIsSubmitting(false);
             toast({
                 title: "Error",
                 description: "Failed to submit pickup request",
