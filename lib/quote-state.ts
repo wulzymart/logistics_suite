@@ -50,6 +50,8 @@ export function quoteViewState(
       return "declined";
     case "converted":
       return "converted";
+    case "expired":
+      return "expired";
     case "pending":
       return "pending";
     default:

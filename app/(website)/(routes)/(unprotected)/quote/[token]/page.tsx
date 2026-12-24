@@ -459,9 +459,7 @@ export default function QuotePage({
                   }`}
                 >
                   <span>{row.label}</span>
-                  <span className={row.isTotal ? "text-foreground" : "text-foreground"}>
-                    {row.value}
-                  </span>
+                  <span className="text-foreground">{row.value}</span>
                 </div>
               ))}
             </CardContent>

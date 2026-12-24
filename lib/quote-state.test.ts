@@ -12,6 +12,10 @@ test("decided states show themselves", () => {
   expect(quoteViewState({ status: "accepted", expires_at: null }, new Date())).toBe("accepted");
   expect(quoteViewState({ status: "declined", expires_at: null }, new Date())).toBe("declined");
 });
+test("stored expired status shows expired", () => {
+  expect(quoteViewState({ status: "expired", expires_at: null }, new Date("2026-12-24"))).toBe("expired");
+  expect(quoteViewState({ status: "expired", expires_at: "2027-01-24T00:00:00Z" }, new Date("2026-12-24"))).toBe("expired");
+});
 test("converted and pending map to themselves", () => {
   expect(quoteViewState({ status: "converted", expires_at: null }, new Date())).toBe("converted");
   expect(quoteViewState({ status: "pending", expires_at: null }, new Date())).toBe("pending");
