@@ -1,8 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { getHeadquarters } from "@/context/actions";
 
-const Footer = () => {
+export default async function Footer() {
+  const hqResult = await getHeadquarters();
+  const hq = hqResult.success ? hqResult.data : null;
   return (
     <footer className="bg-white border-t">
       <div className="max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -46,10 +49,35 @@ const Footer = () => {
 
               <div className="">
                 <h3 className="font-medium mb-2">Head office</h3>
-                <p className="text-gray-600 mb-2 w-60">
-                  km 57, Agasa junction opposite Dr. Ado Ibrahim Building
-                </p>
-                <p className="text-gray-600 mb-2">Agasa Okene Kogi, Nigeria</p>
+                {hq ? (
+                  <>
+                    {hq.address && (
+                      <p className="text-gray-600 mb-2 w-60">{hq.address}</p>
+                    )}
+                    {(hq.city?.name || hq.state?.name) && (
+                      <p className="text-gray-600 mb-2">
+                        {[hq.city?.name, hq.state?.name].filter(Boolean).join(", ")}
+                      </p>
+                    )}
+                    {hq.phone && (
+                      <p className="text-gray-600 mb-2">
+                        <a href={`tel:${hq.phone}`}>{hq.phone}</a>
+                      </p>
+                    )}
+                    {hq.email && (
+                      <p className="text-gray-600 mb-2">
+                        <a href={`mailto:${hq.email}`}>{hq.email}</a>
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-gray-600 mb-2 w-60">
+                      km 57, Agasa junction opposite Dr. Ado Ibrahim Building
+                    </p>
+                    <p className="text-gray-600 mb-2">Agasa Okene Kogi, Nigeria</p>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -102,4 +130,3 @@ const Footer = () => {
   );
 };
 
-export default Footer;

@@ -1,87 +1,82 @@
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import PhoneIcon from "@mui/icons-material/Phone";
-import axios from "axios";
+import React from "react";
 import Header1 from "@/components/Header1";
-const Contact = () => {
+import { getStations } from "@/context/actions";
+import type { Station } from "@/context/StationsContext";
+
+type Grouped = { state: string; stations: Station[] };
+
+function groupByState(stations: Station[]): Grouped[] {
+  const map = new Map<string, Station[]>();
+  for (const s of stations) {
+    const key = s.state?.name?.trim() || "Other";
+    if (!map.has(key)) map.set(key, []);
+    map.get(key)!.push(s);
+  }
+  return Array.from(map.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([state, list]) => ({ state, stations: list }));
+}
+
+export default async function ContactPage() {
+  const result = await getStations();
+  const all: Station[] = result.success && Array.isArray(result.data) ? result.data : [];
+  const active = all.filter((s) => s.is_active);
+  const groups = groupByState(active);
+
   return (
     <main>
-      <div>
-        <Header1 title="Contact us" />
-        <div className="container text-center my-10 mx-auto">
-          <h3 className="font-semibold text-2xl mb-5 font-body">Head Office</h3>
-          <p className="mb-5">
-            Location: KM 56 Agasa junction opposite DR. Ado Ibrahim Building
-            Agasa junction Okene Kogi State
-          </p>
-          <div className="mb-2 text-sm">
-            <p className="text-primary mb-1 font-medium">Main lines: </p>
-            <WhatsAppIcon />
-            <a
-              className="mr-5"
-              href="tel:(+234)8167900003
-"
-            >
-              (+234)8167900003
-            </a>
-            <PhoneIcon />{" "}
-            <a
-              className="mr-0"
-              href="tel:(+234)8133434400
+      <Header1 title="Contact us" />
+      <div className="container text-center my-10 mx-auto">
+        <h3 className="font-semibold text-2xl mb-5 font-body">Head Office</h3>
+        <p className="mb-5">
+          Email:{" "}
+          <a href="mailto:customerservice@firstlinelogistics.ng">
+            customerservice@firstlinelogistics.ng
+          </a>
+        </p>
+      </div>
 
-"
-            >
-              (+234)8133434400
-            </a>
-          </div>
-          <p className="mb-5 font-medium">
-            Email:{" "}
-            <a
-              className="mr-0"
-              href="mailto:customerservice@firstlinelogistics.ng"
-            >
-              customerservice@firstlinelogistics.ng
-            </a>
-          </p>
+      {groups.length === 0 ? (
+        <div className="container mx-auto text-center my-10">
+          <p className="text-muted-foreground">No stations available right now.</p>
         </div>
-        {/* {statesWithStations.map((state, index) => (
+      ) : (
+        groups.map((group) => (
           <div
-            key={index}
+            key={group.state}
             className="container p-5 flex flex-wrap rounded md:p-10 bg-white mb-10 mx-auto"
           >
             <div className="w-full md:w-1/4">
-              <h3 className="font-semibold text-2xl mb-10">{state.state}</h3>
+              <h3 className="font-semibold text-2xl mb-10">{group.state}</h3>
             </div>
             <div className="w-full flex flex-wrap md:w-3/4">
-              {Object.keys(state.stations).map(
-                (station, index) =>
-                  station !== "Head Office" && (
-                    <div key={index} className="w-full md:w-1/2 px-2">
-                      <p className="font-medium text-primary text-lg mb-3">
-                        {state.stations[station].name}
-                      </p>
-                      <p className="text-sm mb-10">
-                        {state.stations[station].address.streetAddress}
-                        <br />
-                        <br />
-                        <a
-                          className="mr-2"
-                          href={`tel:${state.stations[station].phoneNumber1}`}
-                        >
-                          {state.stations[station].phoneNumber1}
+              {group.stations.map((station) => (
+                <div key={station.id} className="w-full md:w-1/2 px-2">
+                  <p className="font-medium text-primary text-lg mb-3">
+                    {station.name}
+                  </p>
+                  <p className="text-sm mb-10">
+                    {station.address}
+                    {station.city?.name ? `, ${station.city.name}` : ""}
+                    <br />
+                    {station.phone && (
+                      <>
+                        <a className="mr-2" href={`tel:${station.phone}`}>
+                          {station.phone}
                         </a>
-                        <a href={`tel:${state.stations[station].phoneNumber2}`}>
-                          {state.stations[station].phoneNumber2}
-                        </a>
-                      </p>
-                    </div>
-                  )
-              )}
+                        <br />
+                      </>
+                    )}
+                    {station.email && (
+                      <a href={`mailto:${station.email}`}>{station.email}</a>
+                    )}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
-        ))} */}
-      </div>
+        ))
+      )}
     </main>
   );
-};
-
-export default Contact;
+}

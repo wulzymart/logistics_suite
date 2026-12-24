@@ -11,7 +11,7 @@ import React, {
 
 // Types
 
-interface Station {
+export interface Station {
   id: string;
   name: string;
   code: string;
@@ -23,6 +23,8 @@ interface Station {
   parent_station_id: string | null;
   state_id: number;
   city_id: number;
+  state?: { name: string } | null;
+  city?: { name: string } | null;
 }
 
 interface StationsContextType {
