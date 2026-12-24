@@ -18,6 +18,9 @@ export async function getQuote(
 ): Promise<QuoteActionResult<PublicQuote>> {
   try {
     const res = await freightFetch(`/api/quotes/${encodeURIComponent(token)}`);
+    if (!res.ok) {
+      return { success: false, error: "Quotation not found" };
+    }
     const json = (await res.json()) as FreightResponse<PublicQuote>;
     if (!json.success || !json.data) {
       return {

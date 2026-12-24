@@ -56,11 +56,13 @@ export function QuotationRequestForm() {
     const selectedStateId = form.watch("state_id");
     const filteredStations = stations.filter(station => station.state_id === selectedStateId);
 
-    // Reset station when state changes
+    // Reset station when state changes (skip initial prefilled value)
+    const previousStateRef = React.useRef<number | undefined>(undefined);
     React.useEffect(() => {
-        if (selectedStateId) {
+        if (previousStateRef.current !== undefined && previousStateRef.current !== selectedStateId && selectedStateId) {
             form.setValue("nearest_station_id", "");
         }
+        previousStateRef.current = selectedStateId;
     }, [selectedStateId, form]);
     const { toast } = useToast()
 
@@ -95,7 +97,7 @@ export function QuotationRequestForm() {
     };
 
     return (
-        <Card className="w-full w-[80%] mx-auto">
+        <Card className="w-[80%] mx-auto">
             <CardHeader className="space-y-1">
                 <p className="text-muted-foreground">
                     Fill out the details for your quotation request

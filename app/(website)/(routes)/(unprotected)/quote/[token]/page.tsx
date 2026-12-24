@@ -101,7 +101,7 @@ function toFiniteNumber(value: unknown): number | null {
 }
 
 function formatNaira(value: number): string {
-  return `₦${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  return `₦${value.toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 }
 
 function humanizeKey(key: string): string {
@@ -130,7 +130,7 @@ function getBreakdownRows(breakdown: unknown): BreakdownRow[] {
       value:
         field.format === "currency"
           ? formatNaira(numeric)
-          : `${numeric.toLocaleString("en-US", { maximumFractionDigits: 2 })}x`,
+          : `${numeric.toLocaleString("en-NG", { maximumFractionDigits: 2 })}x`,
       isTotal: field.isTotal,
     });
     seen.add(field.key);
@@ -143,7 +143,7 @@ function getBreakdownRows(breakdown: unknown): BreakdownRow[] {
       rows.push({
         key,
         label: humanizeKey(key),
-        value: numeric.toLocaleString("en-US", { maximumFractionDigits: 2 }),
+        value: numeric.toLocaleString("en-NG", { maximumFractionDigits: 2 }),
       });
     } else if (typeof value === "string" && value.trim() !== "") {
       rows.push({ key, label: humanizeKey(key), value: value.trim() });

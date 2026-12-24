@@ -134,7 +134,7 @@ export function PickupRequestForm({
     };
 
     return (
-        <Card className="w-full w-[80%] mx-auto">
+        <Card className="w-[80%] mx-auto">
             <CardHeader className="space-y-1">
                 <p className="text-muted-foreground">
                     Fill out the details for your package pickup request
@@ -256,7 +256,7 @@ export function PickupRequestForm({
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Nearest Station</FormLabel>
-                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <Select onValueChange={field.onChange} value={field.value}>
                                                 <FormControl>
                                                     <SelectTrigger>
                                                         <SelectValue placeholder="Select station" />
